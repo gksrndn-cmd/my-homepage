@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --border: #E5E3DC;
+    --text-primary: #1A1917;
+    --text-secondary: #7A786F;
+    --text-muted: #B0AEA6;
+    --accent: #1A1917;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  .header-date {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+
+  main {
+    flex: 1;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+  }
+
+  .greeting {
+    margin-bottom: 3.5rem;
+  }
+
+  .greeting-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .greeting-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+
+  .menu-card:hover {
+    border-color: var(--text-primary);
+    transform: translateY(-2px);
+  }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+  }
+
+  .card-body { flex: 1; }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.35rem;
+    letter-spacing: -0.01em;
+  }
+
+  .card-desc {
+    font-size: 0.825rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .card-arrow {
+    font-size: 1rem;
+    color: var(--text-muted);
+    align-self: flex-end;
+    transition: color 0.2s, transform 0.2s;
+  }
+
+  .menu-card:hover .card-arrow {
+    color: var(--text-primary);
+    transform: translateX(3px);
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    margin-top: 0.5rem;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    font-weight: 300;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .greeting { animation: fadeUp 0.5s ease both; }
+  .menu-card:nth-child(1) { animation: fadeUp 0.5s 0.1s ease both; }
+  .menu-card:nth-child(2) { animation: fadeUp 0.5s 0.2s ease both; }
+  .menu-card:nth-child(3) { animation: fadeUp 0.5s 0.3s ease both; }
+
+  @media (max-width: 600px) {
+    header { padding: 1.25rem 1.5rem; }
+    main { padding: 2.5rem 1.25rem; }
+    .greeting-title { font-size: 1.8rem; }
+    .menu-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">My Space</a>
+  <span class="header-date" id="today-date"></span>
+</header>
+
+<main>
+  <div class="greeting">
+    <p class="greeting-sub">Welcome back</p>
+    <h1 class="greeting-title">오늘도 잘 해봐요.</h1>
+  </div>
+
+  <div class="menu-grid">
+    <a class="menu-card" href="portfolio.html">
+      <div class="card-icon">📈</div>
+      <div class="card-body">
+        <div class="card-title">주식 포트폴리오</div>
+        <div class="card-desc">계좌별, 목적별, 타입별 투자 현황과 수익률을 한눈에</div>
+        <span class="card-tag">투자 관리</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </a>
+
+    <a class="menu-card" href="work.html">
+      <div class="card-icon">💼</div>
+      <div class="card-body">
+        <div class="card-title">하는 일</div>
+        <div class="card-desc">진행 중인 프로젝트와 업무 현황 정리</div>
+        <span class="card-tag">업무 관리</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </a>
+
+    <a class="menu-card" href="hobby.html">
+      <div class="card-icon">🎯</div>
+      <div class="card-body">
+        <div class="card-title">취미 생활</div>
+        <div class="card-desc">관심사와 취미 활동 기록</div>
+        <span class="card-tag">라이프스타일</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </a>
+  </div>
+</main>
+
+<footer>My Space &nbsp;·&nbsp; Personal Dashboard</footer>
+
+<script>
+  const d = new Date();
+  const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+  document.getElementById('today-date').textContent = d.toLocaleDateString('ko-KR', options);
+</script>
+
+</body>
+</html>
