@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주식 포트폴리오 · My Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --border: #E5E3DC;
+    --text-primary: #1A1917;
+    --text-secondary: #7A786F;
+    --text-muted: #B0AEA6;
+    --pos: #1D9E75;
+    --neg: #D85A30;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 1.5rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .back-btn {
+    font-size: 0.825rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--text-primary); }
+
+  main {
+    flex: 1;
+    max-width: 1000px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+  }
+
+  .sec-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 2.5rem;
+  }
+
+  .s-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .s-card-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-weight: 300;
+  }
+
+  .s-card-value {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .s-card-value.pos { color: var(--pos); }
+  .s-card-value.neg { color: var(--neg); }
+
+  .tab-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    font-size: 0.8rem;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: none;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .tab:hover { border-color: var(--text-primary); color: var(--text-primary); }
+  .tab.active { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+
+  .table-wrap { overflow-x: auto; margin-bottom: 1rem; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.825rem; }
+
+  thead th {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-align: right;
+    padding: 0 10px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+
+  thead th:first-child { text-align: left; }
+
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg); }
+
+  tbody td {
+    padding: 11px 10px;
+    text-align: right;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  tbody td:first-child { text-align: left; font-weight: 500; }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 400;
+    margin: 1px 2px;
+  }
+
+  .b-isa { background: #E6F1FB; color: #185FA5; }
+  .b-dc { background: #EAF3DE; color: #3B6D11; }
+  .b-jangtu { background: #EEEDFE; color: #534AB7; }
+  .b-baedang { background: #FAEEDA; color: #854F0B; }
+  .b-dopamine { background: #FAECE7; color: #993C1D; }
+  .b-domestic { background: #E6F1FB; color: #185FA5; }
+  .b-domestic-etf { background: #B5D4F4; color: #0C447C; }
+  .b-overseas { background: #EAF3DE; color: #3B6D11; }
+  .b-overseas-etf { background: #C0DD97; color: #27500A; }
+
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+
+  .group-header td {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--bg);
+    padding: 6px 10px;
+  }
+
+  .group-total td {
+    font-size: 0.8rem;
+    font-weight: 500;
+    background: var(--bg);
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .add-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .chart-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  .alloc-legend {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    font-size: 0.8rem;
+  }
+
+  .alloc-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    font-weight: 300;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-title { animation: fadeUp 0.4s ease both; }
+  .summary-cards { animation: fadeUp 0.4s 0.1s ease both; }
+  .tab-row { animation: fadeUp 0.4s 0.15s ease both; }
+  .table-wrap { animation: fadeUp 0.4s 0.2s ease both; }
+  .charts-grid { animation: fadeUp 0.4s 0.25s ease both; }
+
+  @media (max-width: 640px) {
+    header { padding: 1.25rem 1.5rem; }
+    main { padding: 2rem 1.25rem; }
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 420px;
+    border: 1px solid var(--border);
+  }
+  .modal h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+  .form-row { margin-bottom: 1rem; }
+  .form-row label { display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 5px; }
+  .form-row input, .form-row select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.875rem;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    outline: none;
+  }
+  .form-row input:focus, .form-row select:focus { border-color: var(--text-primary); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.5rem; }
+  .btn-cancel {
+    padding: 8px 16px; border: 1px solid var(--border); border-radius: 7px;
+    background: none; cursor: pointer; font-size: 0.825rem; font-family: 'DM Sans', sans-serif;
+    color: var(--text-secondary);
+  }
+  .btn-save {
+    padding: 8px 16px; border: 1px solid var(--text-primary); border-radius: 7px;
+    background: var(--text-primary); color: #fff; cursor: pointer;
+    font-size: 0.825rem; font-family: 'DM Sans', sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">My Space</a>
+  <a class="back-btn" href="index.html">← 홈으로</a>
+</header>
+
+<main>
+  <h1 class="page-title">주식 포트폴리오</h1>
+
+  <p class="sec-label">전체 요약</p>
+  <div class="summary-cards" id="summary-cards"></div>
+
+  <p class="sec-label">포트폴리오</p>
+  <div class="tab-row">
+    <button class="tab active" onclick="setGroup('account', this)">계좌별</button>
+    <button class="tab" onclick="setGroup('purpose', this)">목적별</button>
+    <button class="tab" onclick="setGroup('type', this)">타입별</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>종목명</th>
+          <th>계좌</th>
+          <th>목적</th>
+          <th>타입</th>
+          <th>평단가</th>
+          <th>수량</th>
+          <th>매수원금</th>
+          <th>현재가</th>
+          <th>평가금액</th>
+          <th>평가손익</th>
+          <th>수익률</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+  <button class="add-btn" onclick="openModal()">+ 종목 추가</button>
+
+  <div class="charts-grid">
+    <div class="chart-box">
+      <p class="sec-label" id="ret-label">계좌별 수익률</p>
+      <div class="chart-legend" id="ret-legend"></div>
+      <div style="position:relative;width:100%;height:180px;">
+        <canvas id="returnChart" role="img" aria-label="분류별 수익률"></canvas>
+      </div>
+    </div>
+    <div class="chart-box">
+      <p class="sec-label" id="alloc-label">계좌별 자산 비중</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center;">
+        <div style="position:relative;width:100%;height:160px;">
+          <canvas id="allocChart" role="img" aria-label="자산 비중"></canvas>
+        </div>
+        <div class="alloc-legend" id="alloc-legend"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>My Space · 주식 포트폴리오</footer>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3>종목 추가</h3>
+    <div class="form-row">
+      <label>종목명</label>
+      <input type="text" id="f-name" placeholder="예: 삼성전자">
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>계좌</label>
+        <select id="f-account">
+          <option>ISA</option>
+          <option>DC</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>목적</label>
+        <select id="f-purpose">
+          <option>장투</option>
+          <option>배당</option>
+          <option>도파민</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>타입</label>
+      <select id="f-type">
+        <option>국내</option>
+        <option>국내ETF</option>
+        <option>해외</option>
+        <option>해외ETF</option>
+      </select>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>평단가 (₩)</label>
+        <input type="number" id="f-avg" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label>수량</label>
+        <input type="number" id="f-qty" placeholder="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>현재가 (₩)</label>
+      <input type="number" id="f-cur" placeholder="0">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">취소</button>
+      <button class="btn-save" onclick="saveStock()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ACCOUNT_BADGE = { ISA: 'b-isa', DC: 'b-dc' };
+const PURPOSE_BADGE = { '장투': 'b-jangtu', '배당': 'b-baedang', '도파민': 'b-dopamine' };
+const TYPE_BADGE = { '국내': 'b-domestic', '국내ETF': 'b-domestic-etf', '해외': 'b-overseas', '해외ETF': 'b-overseas-etf' };
+const TYPE_COLOR = { '국내': '#378ADD', '국내ETF': '#185FA5', '해외': '#1D9E75', '해외ETF': '#0F6E56' };
+const PURPOSE_COLOR = { '장투': '#7F77DD', '배당': '#BA7517', '도파민': '#D85A30' };
+const ACCOUNT_COLOR = { ISA: '#378ADD', DC: '#1D9E75' };
+const LABEL_MAP = { account: '계좌별', purpose: '목적별', type: '타입별' };
+
+let groupBy = 'account';
+
+let stocks = JSON.parse(localStorage.getItem('stocks') || 'null') || [
+  { name: '삼성전자', account: 'ISA', purpose: '도파민', type: '국내', avgPrice: 201986, qty: 15, currentPrice: 273500 },
+  { name: 'TIGER 미국 S&P500', account: 'DC', purpose: '장투', type: '해외ETF', avgPrice: 24989, qty: 279, currentPrice: 27605 },
+];
+
+function save() { localStorage.setItem('stocks', JSON.stringify(stocks)); }
+function fmt(n) { return '₩' + Math.round(n).toLocaleString('ko-KR'); }
+function fmtPct(n) { return (n >= 0 ? '+' : '') + n.toFixed(1) + '%'; }
+function calc(s) {
+  const cost = s.avgPrice * s.qty, val = s.currentPrice * s.qty, pnl = val - cost, ret = (pnl / cost) * 100;
+  return { cost, val, pnl, ret };
+}
+
+function getColorMap(g) {
+  return g === 'account' ? ACCOUNT_COLOR : g === 'purpose' ? PURPOSE_COLOR : TYPE_COLOR;
+}
+
+function getGroupKey(s) {
+  return groupBy === 'type' ? s.type : groupBy === 'purpose' ? s.purpose : s.account;
+}
+
+function setGroup(g, btn) {
+  groupBy = g;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ret-label').textContent = LABEL_MAP[g] + ' 수익률';
+  document.getElementById('alloc-label').textContent = LABEL_MAP[g] + ' 자산 비중';
+  renderTable();
+  renderCharts();
+}
+
+function renderTable() {
+  const body = document.getElementById('table-body');
+  body.innerHTML = '';
+  const groups = {};
+  stocks.forEach(s => {
+    const k = getGroupKey(s);
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(s);
+  });
+  Object.entries(groups).forEach(([key, items]) => {
+    const badgeMap = groupBy === 'account' ? ACCOUNT_BADGE : groupBy === 'purpose' ? PURPOSE_BADGE : TYPE_BADGE;
+    const gRow = document.createElement('tr');
+    gRow.className = 'group-header';
+    gRow.innerHTML = `<td colspan="11"><span class="badge ${badgeMap[key] || ''}">${key}</span></td>`;
+    body.appendChild(gRow);
+    let gCost = 0, gVal = 0;
+    items.forEach(s => {
+      const { cost, val, pnl, ret } = calc(s);
+      gCost += cost; gVal += val;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${s.name}</td>
+        <td><span class="badge ${ACCOUNT_BADGE[s.account] || ''}">${s.account}</span></td>
+        <td><span class="badge ${PURPOSE_BADGE[s.purpose] || ''}">${s.purpose}</span></td>
+        <td><span class="badge ${TYPE_BADGE[s.type] || ''}">${s.type}</span></td>
+        <td>${fmt(s.avgPrice)}</td>
+        <td>${s.qty.toLocaleString()}</td>
+        <td>${fmt(cost)}</td>
+        <td>${fmt(s.currentPrice)}</td>
+        <td>${fmt(val)}</td>
+        <td class="${pnl >= 0 ? 'pos' : 'neg'}">${fmt(pnl)}</td>
+        <td class="${ret >= 0 ? 'pos' : 'neg'}">${fmtPct(ret)}</td>`;
+      body.appendChild(tr);
+    });
+    const gPnl = gVal - gCost, gRet = (gPnl / gCost) * 100;
+    const tRow = document.createElement('tr');
+    tRow.className = 'group-total';
+    tRow.innerHTML = `
+      <td colspan="6" style="color:var(--text-secondary);font-weight:400;">소계</td>
+      <td>${fmt(gCost)}</td><td></td>
+      <td>${fmt(gVal)}</td>
+      <td class="${gPnl >= 0 ? 'pos' : 'neg'}">${fmt(gPnl)}</td>
+      <td class="${gRet >= 0 ? 'pos' : 'neg'}">${fmtPct(gRet)}</td>`;
+    body.appendChild(tRow);
+  });
+}
+
+function renderSummary() {
+  const totalCost = stocks.reduce((a, s) => a + calc(s).cost, 0);
+  const totalVal = stocks.reduce((a, s) => a + calc(s).val, 0);
+  const totalPnl = totalVal - totalCost;
+  const totalRet = (totalPnl / totalCost) * 100;
+  document.getElementById('summary-cards').innerHTML = [
+    { label: '총 매수원금', value: fmt(totalCost), signed: null },
+    { label: '총 평가금액', value: fmt(totalVal), signed: null },
+    { label: '총 평가손익', value: fmt(totalPnl), signed: totalPnl },
+    { label: '총 수익률', value: fmtPct(totalRet), signed: totalRet },
+  ].map(c => `
+    <div class="s-card">
+      <div class="s-card-label">${c.label}</div>
+      <div class="s-card-value ${c.signed != null ? (c.signed >= 0 ? 'pos' : 'neg') : ''}">${c.value}</div>
+    </div>`).join('');
+}
+
+let rChart = null, aChart = null;
+function renderCharts() {
+  const colorMap = getColorMap(groupBy);
+  const groups = {};
+  stocks.forEach(s => {
+    const k = getGroupKey(s);
+    if (!groups[k]) groups[k] = { cost: 0, val: 0 };
+    const { cost, val } = calc(s);
+    groups[k].cost += cost;
+    groups[k].val += val;
+  });
+  const labels = Object.keys(groups);
+  const rets = labels.map(t => parseFloat(((groups[t].val - groups[t].cost) / groups[t].cost * 100).toFixed(1)));
+  const vals = labels.map(t => Math.round(groups[t].val));
+  const bgColors = labels.map(t => colorMap[t] || '#888');
+
+  document.getElementById('ret-legend').innerHTML = labels.map((t, i) => `
+    <span class="legend-item">
+      <span class="legend-dot" style="background:${bgColors[i]}"></span>${t} ${fmtPct(rets[i])}
+    </span>`).join('');
+
+  if (rChart) rChart.destroy();
+  rChart = new Chart(document.getElementById('returnChart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data: rets, backgroundColor: bgColors, borderRadius: 4, borderSkipped: false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + fmtPct(ctx.parsed.y) } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#B0AEA6' } },
+        y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 }, color: '#B0AEA6', callback: v => v + '%' } }
+      }
+    }
+  });
+
+  document.getElementById('alloc-legend').innerHTML = labels.map((t, i) => `
+    <div class="alloc-row">
+      <span class="legend-dot" style="background:${bgColors[i]}"></span>
+      <span style="color:var(--text-secondary);">${t}</span>
+      <span style="margin-left:auto;font-weight:500;">${fmt(vals[i])}</span>
+    </div>`).join('');
+
+  if (aChart) aChart.destroy();
+  aChart = new Chart(document.getElementById('allocChart'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: vals, backgroundColor: bgColors, borderWidth: 2, borderColor: '#fff' }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '65%',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + fmt(ctx.parsed) } } }
+    }
+  });
+}
+
+function openModal() { document.getElementById('modal-overlay').classList.add('open'); }
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  ['f-name','f-avg','f-qty','f-cur'].forEach(id => document.getElementById(id).value = '');
+}
+
+function saveStock() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { alert('종목명을 입력해주세요.'); return; }
+  const avgPrice = parseFloat(document.getElementById('f-avg').value) || 0;
+  const qty = parseInt(document.getElementById('f-qty').value) || 0;
+  const currentPrice = parseFloat(document.getElementById('f-cur').value) || 0;
+  stocks.push({
+    name,
+    account: document.getElementById('f-account').value,
+    purpose: document.getElementById('f-purpose').value,
+    type: document.getElementById('f-type').value,
+    avgPrice, qty, currentPrice
+  });
+  save();
+  closeModal();
+  renderSummary();
+  renderTable();
+  renderCharts();
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+renderSummary();
+renderTable();
+renderCharts();
+</script>
+</body>
+</html>
